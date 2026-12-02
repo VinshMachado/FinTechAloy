@@ -2,16 +2,14 @@
 import React, { useMemo, useState } from "react";
 import BuyNowModal, { Product } from "../componets/buyNowModel";
 import products from "./pros/product.js";
-import ProductCard from "../componets/ProductCard.jsx"
-const INITIAL_PRODUCTS: Product[] =products;
-
+import ProductCard from "../componets/ProductCard.jsx";
+const INITIAL_PRODUCTS: Product[] = products;
 
 export default function ProductDashboardPage() {
   const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
   const [search, setSearch] = useState("");
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
- 
 
   const categories = useMemo(
     () => ["All", ...Array.from(new Set(products.map((p) => p.category)))],
@@ -29,8 +27,6 @@ export default function ProductDashboardPage() {
     });
   }, [products, search, selectedCategory]);
 
-
-
   const handleConfirmPurchase = (
     product: Product,
     quantity: number,
@@ -43,8 +39,6 @@ export default function ProductDashboardPage() {
           : p,
       ),
     );
-
-   
   };
 
   return (
@@ -62,8 +56,7 @@ export default function ProductDashboardPage() {
           </div>
           <div className="text-sm font-medium text-gray-700">
             Direct Orders: <span className="font-bold">{"numbers"}</span> ·
-            Revenue:{" "}
-            <span className="font-bold">${"number"}</span>
+            Revenue: <span className="font-bold">${"number"}</span>
           </div>
         </div>
 
@@ -103,9 +96,7 @@ export default function ProductDashboardPage() {
               setActiveProduct={setActiveProduct}
             />
           ))}
-
         </section>
-
       </div>
 
       <BuyNowModal
