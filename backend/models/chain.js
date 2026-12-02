@@ -8,12 +8,13 @@ const productSchema = new mongoose.Schema(
       trim: true,
     },
     buyer: {
-      type: String,
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
       required: [true, "ProductName is required"],
-      trim: true,
     },
     chain: {
-      type: String[{ type: String, trim: true }],
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "User",
       required: [true, "description is required"],
       trim: true,
     },

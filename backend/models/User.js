@@ -1,29 +1,29 @@
-const mongoose = require('mongoose');
+import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
     role: {
       type: String,
       enum: {
-        values: ['buyer', 'distributor', 'seller'],
-        message: '{VALUE} is not a valid role',
+        values: ["buyer", "distributor", "seller"],
+        message: "{VALUE} is not a valid role",
       },
-      required: [true, 'role is required'],
+      required: [true, "role is required"],
       trim: true,
     },
     phone: {
       type: String,
-      required: [true, 'phone is required'],
+      required: [true, "phone is required"],
       trim: true,
     },
     balance: {
       type: Number,
       default: 0,
-      min: [0, 'balance cannot be negative'],
+      min: [0, "balance cannot be negative"],
     },
     address: {
       type: String,
-      required: [true, 'address is required'],
+      required: [true, "address is required"],
       trim: true,
     },
     reviews: {
@@ -31,7 +31,7 @@ const userSchema = new mongoose.Schema(
         {
           reviewer: {
             type: mongoose.Schema.Types.ObjectId,
-            ref: 'User',
+            ref: "User",
           },
           rating: {
             type: Number,
@@ -53,10 +53,10 @@ const userSchema = new mongoose.Schema(
     successful: {
       type: Number,
       default: 0,
-      min: [0, 'successful count cannot be negative'],
+      min: [0, "successful count cannot be negative"],
     },
   },
-  { timestamps: true }
+  { timestamps: true },
 );
 
-module.exports = mongoose.model('User', userSchema);
+export default mongoose.model("User", userSchema);
