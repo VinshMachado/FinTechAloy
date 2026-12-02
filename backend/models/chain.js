@@ -1,24 +1,23 @@
 import mongoose from "mongoose";
-const productSchema = new mongoose.Schema(
+
+const chainSchema = new mongoose.Schema(
   {
     amount: {
       type: Number,
-      required: [true, 0],
-      unique: true,
-      trim: true,
+      required: [true, "Amount is required"],
     },
     buyer: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: [true, "ProductName is required"],
+      required: [true, "Buyer is required"],
     },
     chain: {
       type: [mongoose.Schema.Types.ObjectId],
       ref: "User",
-      required: [true, "description is required"],
-      trim: true,
+      required: [true, "Chain is required"],
     },
   },
   { timestamps: true },
 );
-module.exports = mongoose.model("Product", productSchema);
+
+export default mongoose.model("Chain", chainSchema);
