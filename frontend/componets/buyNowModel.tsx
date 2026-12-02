@@ -1,15 +1,6 @@
 import React, { useState } from "react";
 
-export interface Product {
-  _id: string;
-  productId: string;
-  ProductName: string;
-  description: string;
-  createdAt: string;
-  updatedAt: string;
-  price: number;
-  // Optional fields if added later or normalized on the frontend
-}
+import { Product } from "./ProductCard";
 
 interface BuyNowModalProps {
   product: Product | null;
@@ -26,23 +17,15 @@ export default function BuyNowModal({
   onClose,
   onConfirmPurchase,
 }: BuyNowModalProps) {
-  const [quantity, setQuantity] = useState(1);
-  const [buyerName, setBuyerName] = useState("");
   const [submitted, setSubmitted] = useState(false);
 
   if (!product) return null;
 
   const totalPrice = product.price;
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    onConfirmPurchase(product, quantity, buyerName || "Guest Buyer");
-    setSubmitted(true);
-  };
+  const handleSubmit = (e: React.FormEvent) => {};
 
   const handleClose = () => {
-    setQuantity(1);
-    setBuyerName("");
     setSubmitted(false);
     onClose();
   };
@@ -70,20 +53,6 @@ export default function BuyNowModal({
             <p className="mt-2 text-sm text-gray-600">{product.description}</p>
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Your Name
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={buyerName}
-                  onChange={(e) => setBuyerName(e.target.value)}
-                  placeholder="Enter full name"
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-
               <div className="flex items-center justify-between border-t pt-3 text-base font-semibold text-gray-900">
                 <span>Total</span>
                 <span>${totalPrice?.toFixed(2)}</span>
@@ -112,13 +81,9 @@ export default function BuyNowModal({
               Order Confirmed
             </h2>
             <p className="text-sm text-gray-600">
-              Thanks,{" "}
-              <span className="font-medium">{buyerName || "Guest Buyer"}</span>!
-              Your direct purchase of{" "}
-              <span className="font-medium">
-                {quantity} × {product.ProductName}
-              </span>{" "}
-              (${totalPrice.toFixed(2)}) has been recorded.
+              Thanks, Your direct purchase of{" "}
+              <span className="font-medium">{product.ProductName}</span> ($
+              {totalPrice.toFixed(2)}) has been recorded.
             </p>
             <button
               onClick={handleClose}

@@ -1,9 +1,10 @@
 "use client";
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 
-const API_BASE = "http://localhost:5000";
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
-export default function SignUpForm({ onSuccess }) {
+export default function SignUpForm() {
   const [name, setName] = useState("");
   const [role, setRole] = useState("buyer");
   const [phone, setPhone] = useState("");
@@ -13,8 +14,31 @@ export default function SignUpForm({ onSuccess }) {
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
 
-  async function handleSubmit(e) {
+  const isLoggedIn = async () => {
+    try {
+      console.log("came in", API_BASE);
+
+      const res = await fetch(`${API_BASE}/api/auth/isSignIn`, {
+        method: "GET",
+        credentials: "include",
+      });
+
+      console.log("worked", res.status);
+
+      const data = await res.json();
+      console.log(data);
+
+      if (res.ok) {
+        router.push("/products");
+      }
+    } catch (err) {
+      console.error("FETCH ERROR:", err);
+    }
+  };
+
+  async function handleSubmit(e: any) {
     e.preventDefault();
     setError("");
     setMessage("");
@@ -40,13 +64,17 @@ export default function SignUpForm({ onSuccess }) {
 
       localStorage.setItem("user", JSON.stringify(data.data));
       setMessage("Account created!");
-      onSuccess?.(data.data);
-    } catch (err) {
+      router.push("/Products");
+    } catch (err: any) {
       setError(err.message);
     } finally {
       setLoading(false);
     }
   }
+  useEffect(() => {
+    console.log("page mounded");
+    isLoggedIn();
+  }, []);
 
   return (
     <form
@@ -128,7 +156,7 @@ export default function SignUpForm({ onSuccess }) {
           type="number"
           min="0"
           value={balance}
-          onChange={(e) => setBalance(e.target.value)}
+          onChange={(e: any) => setBalance(e.target.value)}
           className="mt-1 text-black w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
         />
       </div>

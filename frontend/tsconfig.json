@@ -30,7 +30,7 @@
     ".next/dev/types/**/*.ts",
     "**/*.mts",
     "componets/ProductCard.jsx",
-    "app/signin/page.jsx"
+    "componets/page.jsx"
   ],
   "exclude": ["node_modules"]
 }
