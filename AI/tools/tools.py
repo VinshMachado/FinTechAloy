@@ -15,7 +15,6 @@ from collections import deque
 
 import subprocess
 import json
-
 import phonenumbers
 
 def LinkDetect(url):
