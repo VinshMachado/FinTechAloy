@@ -1,33 +1,21 @@
 import express from "express";
 import User from "../models/User.js";
-
 const UserRouter = express.Router();
 
-//POST /api/users/add
-UserRouter.post("/add", async (req, res) => {
+//POST /api/users/isloggedin
+UserRouter.get("/isloggedin", async (req, res) => {
   try {
-    const { role, phone, balance, address, reviews, successful } = req.body;
+    const user = await User.findById(req.user.id);
 
-    const user = await User.create({
-      role,
-      phone,
-      balance,
-      address,
-      reviews,
-      successful,
-    });
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
 
-    res.status(201).json({
-      message: "User created successfully",
+    res.json({
+      message: "User is logged in",
       data: user,
     });
   } catch (err) {
-    if (err.code === 11000) {
-      return res.status(409).json({ error: "Duplicate user field" });
-    }
-    if (err.name === "ValidationError") {
-      return res.status(400).json({ error: err.message });
-    }
     res.status(500).json({ error: "Server error" });
   }
 });

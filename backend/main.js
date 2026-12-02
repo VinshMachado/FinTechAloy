@@ -5,15 +5,29 @@ import Productrouter from "./routes/productRoutes.js";
 import mongoose from "mongoose";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
+import userRoutes from "./routes/userRoutes.js";
+import { middleware } from "./utils/auth.js";
+import cookieParser from "cookie-parser";
+import AuthRouter from "./routes/Auth.js";
 
+//configs
 dotenv.config({
   path: resolve(dirname(fileURLToPath(import.meta.url)), ".env"),
 });
-
 const app = express();
-app.use(cors({ origin: "*" }));
+app.use(
+  cors({
+    origin: process.env.FRONTEND_URL || "http://localhost:3000",
+    credentials: true,
+  }),
+);
+
+app.use(cookieParser());
 app.use(express.json());
-app.use("/api/products", Productrouter);
+
+app.use("/api/auth", AuthRouter);
+app.use("/api/products", middleware, Productrouter);
+app.use("/api/users", middleware, userRoutes);
 
 const PORT = process.env.PORT || 5000;
 

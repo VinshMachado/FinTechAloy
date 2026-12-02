@@ -2,6 +2,11 @@ import mongoose from "mongoose";
 
 const userSchema = new mongoose.Schema(
   {
+    name: {
+      type: String,
+      required: [true, "name is required"],
+      trim: true,
+    },
     role: {
       type: String,
       enum: {
@@ -54,6 +59,11 @@ const userSchema = new mongoose.Schema(
       type: Number,
       default: 0,
       min: [0, "successful count cannot be negative"],
+    },
+    password: {
+      type: String,
+      required: [true, "password is required"],
+      trim: true,
     },
   },
   { timestamps: true },
