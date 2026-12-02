@@ -1,19 +1,24 @@
 import React, { useState } from "react";
 
 export interface Product {
-  id: number;
-  name: string;
-  category: string;
-  price: number;
-  stock: number;
-  rating: number;
+  _id: string;
+  productId: string;
+  ProductName: string;
   description: string;
+  createdAt: string;
+  updatedAt: string;
+  price: number;
+  // Optional fields if added later or normalized on the frontend
 }
 
 interface BuyNowModalProps {
   product: Product | null;
   onClose: () => void;
-  onConfirmPurchase: (product: Product, quantity: number, buyerName: string) => void;
+  onConfirmPurchase: (
+    product: Product,
+    quantity: number,
+    buyerName: string,
+  ) => void;
 }
 
 export default function BuyNowModal({
@@ -27,7 +32,7 @@ export default function BuyNowModal({
 
   if (!product) return null;
 
-  const totalPrice = product.price * quantity;
+  const totalPrice = product.price;
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -49,11 +54,8 @@ export default function BuyNowModal({
           <>
             <div className="flex items-start justify-between">
               <div>
-                <span className="text-xs font-medium uppercase tracking-wider text-blue-600">
-                  {product.category}
-                </span>
                 <h2 className="mt-1 text-xl font-bold text-gray-900">
-                  Buy Now: {product.name}
+                  Buy Now: {product.ProductName}
                 </h2>
               </div>
               <button
@@ -82,27 +84,9 @@ export default function BuyNowModal({
                 />
               </div>
 
-              <div>
-                <label className="block text-sm font-medium text-gray-700">
-                  Quantity (Max {product.stock})
-                </label>
-                <input
-                  type="number"
-                  min={1}
-                  max={product.stock}
-                  value={quantity}
-                  onChange={(e) =>
-                    setQuantity(
-                      Math.min(product.stock, Math.max(1, Number(e.target.value) || 1))
-                    )
-                  }
-                  className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-gray-900 focus:border-blue-500 focus:outline-none"
-                />
-              </div>
-
               <div className="flex items-center justify-between border-t pt-3 text-base font-semibold text-gray-900">
                 <span>Total</span>
-                <span>${totalPrice.toFixed(2)}</span>
+                <span>${totalPrice?.toFixed(2)}</span>
               </div>
 
               <div className="flex justify-end gap-2 pt-2">
@@ -124,12 +108,15 @@ export default function BuyNowModal({
           </>
         ) : (
           <div className="space-y-4 text-center">
-            <h2 className="text-xl font-bold text-green-700">Order Confirmed</h2>
+            <h2 className="text-xl font-bold text-green-700">
+              Order Confirmed
+            </h2>
             <p className="text-sm text-gray-600">
-              Thanks, <span className="font-medium">{buyerName || "Guest Buyer"}</span>!
+              Thanks,{" "}
+              <span className="font-medium">{buyerName || "Guest Buyer"}</span>!
               Your direct purchase of{" "}
               <span className="font-medium">
-                {quantity} × {product.name}
+                {quantity} × {product.ProductName}
               </span>{" "}
               (${totalPrice.toFixed(2)}) has been recorded.
             </p>

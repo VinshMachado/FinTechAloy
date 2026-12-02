@@ -2,12 +2,6 @@ import mongoose from "mongoose";
 import User from "./User.js";
 const productSchema = new mongoose.Schema(
   {
-    productId: {
-      type: String,
-      required: [true, "productId is required"],
-      unique: true,
-      trim: true,
-    },
     ProductName: {
       type: String,
       required: [true, "ProductName is required"],
@@ -21,7 +15,12 @@ const productSchema = new mongoose.Schema(
     sellerId: {
       type: mongoose.Schema.Types.ObjectId,
       ref: "User",
-      required: [true, "sellerId is required"],
+      required: [false, "sellerId is required"],
+    },
+    price: {
+      type: Number,
+      required: [true, "price is required"],
+      min: [0, "price cannot be negative"],
     },
   },
   { timestamps: true },

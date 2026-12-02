@@ -5,13 +5,13 @@ const Productrouter = express.Router();
 // INSERT a product: POST /api/products
 Productrouter.post("/add", async (req, res) => {
   try {
-    const { productId, ProductName, description, sellerid } = req.body;
+    const { ProductName, description, sellerid, price } = req.body;
 
     const product = await Product.create({
-      productId,
       ProductName,
       description,
-      sellerId: req.user._id,
+      sellerid,
+      price,
     });
 
     res.status(201).json({
@@ -25,7 +25,7 @@ Productrouter.post("/add", async (req, res) => {
     if (err.name === "ValidationError") {
       return res.status(400).json({ error: err.message });
     }
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ error: `Server error: ${err.message}` });
   }
 });
 
@@ -52,6 +52,18 @@ Productrouter.put("/:productId", async (req, res) => {
     if (err.name === "ValidationError") {
       return res.status(400).json({ error: err.message });
     }
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+Productrouter.get("/getAll", async (req, res) => {
+  try {
+    const products = await Product.find();
+    res.json({
+      message: "Products retrieved successfully",
+      data: products,
+    });
+  } catch (err) {
     res.status(500).json({ error: "Server error" });
   }
 });
