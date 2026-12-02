@@ -27,10 +27,11 @@ app.use(
 
 app.use(cookieParser());
 app.use(express.json());
-app.use("/api/products", Productrouter);
+app.use("/api/auth", AuthRouter);
+app.use("/api/products", middleware, Productrouter);
 app.use("/api/Users", middleware, UserRouter);
 app.use("/api/chains", middleware, ChainRouter);
-app.use("/api/transactions", TransactionRouter);
+app.use("/api/transactions", middleware, TransactionRouter);
 
 const PORT = process.env.PORT || 5000;
 

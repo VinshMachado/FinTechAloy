@@ -1,9 +1,8 @@
 import jwt from "jsonwebtoken";
 
-const key = process.env.JWT_SECRET;
-
-const isLoggedIn = (req) => {
-  const token = req.headers.authorization?.split(" ")[1];
+const isLoggedIn = (req, res) => {
+  const key = process.env.JWT_SECRET;
+  const token = req.cookies.token;
 
   if (!token) {
     return false;
@@ -11,18 +10,15 @@ const isLoggedIn = (req) => {
 
   try {
     jwt.verify(token, key);
-    return true;
+    return res.status(200).json({ message: "Your Logged in" });
   } catch (err) {
-    return false;
+    return res.status(401).json({ message: `unauthorized ${err.message}` });
   }
 };
 const middleware = (req, res, next) => {
-  const authorization = req.headers.authorization;
-  const bearerToken = authorization?.startsWith("Bearer ")
-    ? authorization.slice(7)
-    : null;
-  const token = req.cookies?.token || req.cookies?.Token || bearerToken;
-
+  const key = process.env.JWT_SECRET;
+  const token = req.cookies.token;
+  console.log("Token from cookies:", token); // Debugging line
   if (!token) {
     return res.status(401).json({ message: "Unauthorized" });
   }
@@ -39,9 +35,10 @@ const middleware = (req, res, next) => {
 };
 
 const generateToken = (user) => {
+  const key = process.env.JWT_SECRET;
   const payload = {
     id: user.id,
-    email: user.email,
+    name: user.name,
     role: user.role,
   };
 

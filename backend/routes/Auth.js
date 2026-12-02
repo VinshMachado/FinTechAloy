@@ -1,9 +1,9 @@
 import express from "express";
 import User from "../models/User.js";
 import { generateToken } from "../utils/auth.js";
-
+import { isLoggedIn } from "../utils/auth.js";
 const AuthRouter = express.Router();
-
+const key = process.env.JWT_SECRET;
 //POST /api/users/signin
 AuthRouter.post("/signin", async (req, res) => {
   try {
@@ -29,11 +29,9 @@ AuthRouter.post("/signin", async (req, res) => {
       successful,
     });
 
-    const cookie = generateToken({ id: user._id, email: user.email });
+    const cookie = generateToken({ id: user._id, name: user.name });
     res.cookie("token", cookie, {
       httpOnly: true,
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      secure: process.env.NODE_ENV === "production",
     });
     res.status(201).json({
       message: "User created successfully",
@@ -46,7 +44,7 @@ AuthRouter.post("/signin", async (req, res) => {
     if (err.name === "ValidationError") {
       return res.status(400).json({ error: err.message });
     }
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ error: `Server error${err.message}` });
   }
 });
 AuthRouter.post("/login", async (req, res) => {
@@ -62,8 +60,7 @@ AuthRouter.post("/login", async (req, res) => {
     const cookie = generateToken({ id: user._id, email: user.email });
     res.cookie("token", cookie, {
       httpOnly: true,
-      sameSite: process.env.NODE_ENV === "production" ? "none" : "lax",
-      secure: process.env.NODE_ENV === "production",
+      secure: false,
     });
 
     res.json({
@@ -74,5 +71,5 @@ AuthRouter.post("/login", async (req, res) => {
     res.status(500).json({ error: "Server error" });
   }
 });
-
+AuthRouter.get("/isSignIn", isLoggedIn);
 export default AuthRouter;

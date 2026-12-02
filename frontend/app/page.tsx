@@ -1,7 +1,7 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
 import BuyNowModal, { Product } from "../componets/buyNowModel";
-import products from "./pros/product.js";
+
 import ProductCard from "../componets/ProductCard.jsx";
 
 export default function ProductDashboardPage() {
@@ -14,8 +14,11 @@ export default function ProductDashboardPage() {
   }, []);
   const fetChProducts = async () => {
     try {
-      const api = process.env.NEXT_PUBLIC_API_BASE_URL;
-      const response = await fetch(`${api}/api/products/getAll`);
+      const api =
+        process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+      const response = await fetch(`${api}/api/products/getAll`, {
+        credentials: "include",
+      });
       if (!response.ok) {
         throw new Error("Failed to fetch products");
       }
