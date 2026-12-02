@@ -2,7 +2,20 @@ import jwt from 'jsonwebtoken';
 
 const key = process.env.JWT_SECRET ;
 
+const isLoggedIn = (req) => {
+  const token = req.headers.authorization?.split(' ')[1];
 
+  if (!token) {
+    return false;
+  }
+
+  try {
+    jwt.verify(token, key);
+    return true;
+  } catch (err) {
+    return false;
+  }
+}
 const middleware = (req, res, next) => {
   const token = req.headers.authorization?.split(' ')[1];
 
@@ -29,4 +42,4 @@ const generateToken = (user) => {
 }
 
 
-export {middleware, generateToken};
+export {middleware, generateToken, isLoggedIn};
