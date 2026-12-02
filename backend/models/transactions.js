@@ -22,6 +22,11 @@ const transactionSchema = new mongoose.Schema(
       ref: "User",
       required: [true, "Other user is required"],
     },
+    chainId: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "Chain",
+      required: [true, "Other user is required"],
+    },
   },
   { timestamps: true },
 );

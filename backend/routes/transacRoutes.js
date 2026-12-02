@@ -6,13 +6,14 @@ const TransactionRouter = express.Router();
 //POST /api/transactions/add
 TransactionRouter.post("/add", async (req, res) => {
   try {
-    const { amount, type, UserId, OtherUser } = req.body;
+    const { amount, type, UserId, OtherUser, chainId } = req.body;
 
     const transaction = await Transaction.create({
       amount,
       type,
       UserId,
       OtherUser,
+      chainId,
     });
 
     res.status(201).json({

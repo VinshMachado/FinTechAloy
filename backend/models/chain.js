@@ -2,6 +2,11 @@ import mongoose from "mongoose";
 
 const chainSchema = new mongoose.Schema(
   {
+    productId: {
+      type: [mongoose.Schema.Types.ObjectId],
+      ref: "Product",
+      required: [true, "Product is required"],
+    },
     amount: {
       type: Number,
       required: [true, "Amount is required"],

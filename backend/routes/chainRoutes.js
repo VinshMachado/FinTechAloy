@@ -6,9 +6,9 @@ const ChainRouter = express.Router();
 //POST /api/chains/add
 ChainRouter.post("/add", async (req, res) => {
   try {
-    const { amount, buyer, chain } = req.body;
+    const { amount, buyer, chain, productId } = req.body;
 
-    const newChain = await Chain.create({ amount, buyer, chain });
+    const newChain = await Chain.create({ amount, buyer, chain, productId });
 
     res.status(201).json({
       message: "Chain created successfully",
