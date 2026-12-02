@@ -5,12 +5,13 @@ const Productrouter = express.Router();
 // INSERT a product: POST /api/products
 Productrouter.post("/add", async (req, res) => {
   try {
-    const { productId, ProductName, description } = req.body;
+    const { productId, ProductName, description, sellerid } = req.body;
 
     const product = await Product.create({
       productId,
       ProductName,
       description,
+      sellerId: req.user._id,
     });
 
     res.status(201).json({
