@@ -36,7 +36,7 @@ const userSchema = new mongoose.Schema(
     password: { type: String, required: true, select: false },
     role: {
       type: String,
-      enum: ["buyer", "seller", "admin"],
+      enum: ["buyer", "seller", "distributor"],
       default: "buyer",
     },
     address: { type: String, default: "" },
