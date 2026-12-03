@@ -18,17 +18,10 @@ export default function SignUpForm() {
 
   const isLoggedIn = async () => {
     try {
-      console.log("came in", API_BASE);
-
       const res = await fetch(`${API_BASE}/api/auth/isSignIn`, {
         method: "GET",
         credentials: "include",
       });
-
-      console.log("worked", res.status);
-
-      const data = await res.json();
-      console.log(data);
 
       if (res.ok) {
         router.push("/products");
@@ -71,8 +64,8 @@ export default function SignUpForm() {
       setLoading(false);
     }
   }
+
   useEffect(() => {
-    console.log("page mounded");
     isLoggedIn();
   }, []);
 
@@ -90,13 +83,13 @@ export default function SignUpForm() {
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          placeholder="Jonn Doe"
+          placeholder="John Doe"
           className="mt-1 text-black w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
         />
       </div>
 
       <div>
-        <label className="block  text-sm font-medium text-gray-700">Role</label>
+        <label className="block text-sm font-medium text-gray-700">Role</label>
         <select
           value={role}
           onChange={(e) => setRole(e.target.value)}
@@ -170,6 +163,14 @@ export default function SignUpForm() {
         className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-gray-400"
       >
         {loading ? "Saving..." : "Sign Up"}
+      </button>
+
+      <button
+        type="button"
+        onClick={() => router.push("/login")}
+        className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+      >
+        Already have an account? Login
       </button>
     </form>
   );

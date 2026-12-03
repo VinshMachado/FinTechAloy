@@ -1,6 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export default function LoginForm({ onSuccess }) {
@@ -43,7 +44,7 @@ export default function LoginForm({ onSuccess }) {
     <div className="w-full h-screen flex justify-center items-center bg-gray-50">
       <form
         onSubmit={handleSubmit}
-        className="mx-auto mt-10 max-w-md space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-xs"
+        className="mx-auto mt-10 max-w-md w-full space-y-4 rounded-xl border border-gray-200 bg-white p-6 shadow-xs"
       >
         <h2 className="text-lg font-semibold text-gray-900">Login</h2>
 
@@ -57,7 +58,7 @@ export default function LoginForm({ onSuccess }) {
             value={name}
             onChange={(e) => setName(e.target.value)}
             placeholder="Your name"
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black"
           />
         </div>
 
@@ -71,7 +72,7 @@ export default function LoginForm({ onSuccess }) {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             placeholder="••••••••"
-            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm"
+            className="mt-1 w-full rounded-lg border border-gray-300 px-3 py-2 text-sm text-black"
           />
         </div>
 
@@ -84,6 +85,14 @@ export default function LoginForm({ onSuccess }) {
           className="w-full rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:bg-gray-400"
         >
           {loading ? "Logging in..." : "Login"}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => router.push("/")}
+          className="w-full rounded-lg border border-gray-300 bg-white px-4 py-2 text-sm font-medium text-gray-700 hover:bg-gray-50"
+        >
+          Don&apos;t have an account? Sign Up
         </button>
       </form>
     </div>
