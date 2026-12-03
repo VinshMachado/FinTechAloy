@@ -64,7 +64,7 @@ export default function SignUpForm() {
 
       localStorage.setItem("user", JSON.stringify(data.data));
       setMessage("Account created!");
-      router.push("/Products");
+      router.push("/products");
     } catch (err: any) {
       setError(err.message);
     } finally {
