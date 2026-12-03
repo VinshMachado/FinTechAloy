@@ -1,5 +1,6 @@
 import express from "express";
 import User from "../models/User.js";
+import mongoose from "mongoose";
 const UserRouter = express.Router();
 
 //POST /api/users/isloggedin
@@ -24,7 +25,7 @@ UserRouter.get("/isloggedin", async (req, res) => {
 UserRouter.get("/", async (req, res) => {
   try {
     console.log("came in");
-    const id = req.id;
+    const id = req.user.id;
     const users = await User.find({ _id: id });
     return res.json({
       message: "Users fetched successfully",
@@ -168,7 +169,7 @@ UserRouter.post("/:userId/reviews", async (req, res) => {
     if (err.name === "ValidationError" || err.name === "CastError") {
       return res.status(400).json({ error: err.message });
     }
-    return res.status(500).json({ error: "Server error" });
+    return res.status(500).json({ error: `Server error,${err.message}` });
   }
 });
 
