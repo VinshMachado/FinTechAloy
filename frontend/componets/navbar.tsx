@@ -47,6 +47,7 @@ export default function NavPage({ children }: { children: React.ReactNode }) {
 
   const handleActionTwo = () => {
     // TODO: add function 2
+    router.push("/wallet");
   };
 
   const handleActionThree = () => {

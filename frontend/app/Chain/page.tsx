@@ -4,6 +4,7 @@ import Verify from "@/componets/Verifybutton";
 import ChainCodeButton from "@/componets/Verifybutton";
 import LinkChainButton from "@/componets/LinkChainButton";
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
@@ -329,10 +330,20 @@ export default function ChainsPage() {
                               )}
                             </div>
 
-                            <div className="flex items-center gap-2">
+                            <div className="flex flex-wrap items-center gap-2">
                               <span className="rounded-lg border border-slate-200 bg-white px-2.5 py-0.5 font-mono text-xs font-semibold text-slate-800">
                                 ${entry.amount.toFixed(2)}
                               </span>
+
+                              {uid && (
+                                <Link
+                                  href={`/Review/${uid}`}
+                                  className="inline-flex items-center justify-center rounded-full border border-slate-200 bg-white px-3 py-1 text-xs font-medium text-slate-700 transition hover:bg-[#F0F4F9] hover:text-indigo-700"
+                                >
+                                  View Reviews ({revs.length})
+                                </Link>
+                              )}
+
                               {uid && (
                                 <Button
                                   type="button"
@@ -468,36 +479,6 @@ export default function ChainsPage() {
                                   {d.busy ? "Saving..." : "Post Review"}
                                 </Button>
                               </div>
-
-                              {revs.length > 0 && (
-                                <div className="space-y-1.5 border-t border-slate-200/80 pt-2.5">
-                                  {revs.map((rev, rIdx) => (
-                                    <div
-                                      key={rev._id ?? rIdx}
-                                      className="rounded-lg border border-slate-200/70 bg-[#F8FAFC] p-2 text-[11px]"
-                                    >
-                                      <div className="flex items-center justify-between font-medium text-slate-900">
-                                        <span>
-                                          {typeof rev.reviewer === "object" &&
-                                          rev.reviewer
-                                            ? rev.reviewer.name ||
-                                              rev.reviewer.email ||
-                                              "User"
-                                            : rev.reviewer || "User"}
-                                        </span>
-                                        <Badge className="bg-white">
-                                          {rev.rating} / 5
-                                        </Badge>
-                                      </div>
-                                      {rev.comment && (
-                                        <p className="mt-1 text-slate-600">
-                                          {rev.comment}
-                                        </p>
-                                      )}
-                                    </div>
-                                  ))}
-                                </div>
-                              )}
                             </form>
                           )}
                         </div>
@@ -505,14 +486,17 @@ export default function ChainsPage() {
                     })}
                   </div>
                 </div>
-                <Verify
-                  title="hello"
-                  ChainId={item._id}
-                  onSubmitCode={() => {
-                    console.log("Chain code submitted:");
-                  }}
-                />
-                <LinkChainButton chainId={item._id} />
+
+                <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
+                  <Verify
+                    title="hello"
+                    ChainId={item._id}
+                    onSubmitCode={() => {
+                      console.log("Chain code submitted:");
+                    }}
+                  />
+                  <LinkChainButton chainId={item._id} />
+                </div>
               </Card>
             ))}
           </section>
