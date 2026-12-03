@@ -105,4 +105,92 @@ UserRouter.delete("/:id", async (req, res) => {
   }
 });
 
+UserRouter.post("/:userId/reviews", async (req, res) => {
+  try {
+    const reviewerId = req.user?.id || req.user?._id || req.id;
+    const { userId } = req.params;
+    const { rating, comment } = req.body;
+
+    if (!reviewerId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ error: "Invalid target user ID" });
+    }
+
+    if (String(reviewerId) === String(userId)) {
+      return res.status(400).json({ error: "You cannot review yourself" });
+    }
+
+    const numericRating = Number(rating);
+    if (
+      !Number.isFinite(numericRating) ||
+      numericRating < 1 ||
+      numericRating > 5
+    ) {
+      return res.status(400).json({ error: "Rating must be between 1 and 5" });
+    }
+
+    const updatedUser = await User.findByIdAndUpdate(
+      userId,
+      {
+        $push: {
+          reviews: {
+            $each: [
+              {
+                reviewer: reviewerId,
+                rating: numericRating,
+                comment: typeof comment === "string" ? comment.trim() : "",
+              },
+            ],
+            $position: 0,
+          },
+        },
+      },
+      { new: true, runValidators: true },
+    )
+      .select("-password")
+      .populate("reviews.reviewer", "name email role");
+
+    if (!updatedUser) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.status(201).json({
+      message: "Review added successfully",
+      reviews: updatedUser.reviews,
+      data: updatedUser,
+    });
+  } catch (err) {
+    if (err.name === "ValidationError" || err.name === "CastError") {
+      return res.status(400).json({ error: err.message });
+    }
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+// GET /api/users/:userId/reviews — Fetch reviews for a user
+UserRouter.get("/:userId/reviews", async (req, res) => {
+  try {
+    const { userId } = req.params;
+
+    if (!mongoose.Types.ObjectId.isValid(userId)) {
+      return res.status(400).json({ error: "Invalid user ID" });
+    }
+
+    const user = await User.findById(userId)
+      .select("name role reviews")
+      .populate("reviews.reviewer", "name email role");
+
+    if (!user) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    return res.json({ data: user.reviews });
+  } catch (err) {
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
 export default UserRouter;

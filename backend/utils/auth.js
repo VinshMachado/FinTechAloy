@@ -5,7 +5,7 @@ const isLoggedIn = (req, res) => {
   const token = req.cookies.token;
 
   if (!token) {
-    return false;
+    return res.status(401).json({ message: `unauthorized ${err.message}` });
   }
 
   try {
@@ -27,6 +27,7 @@ const middleware = (req, res, next) => {
     const decoded = jwt.verify(token, key);
 
     req.user = decoded;
+    console.log(req.user);
 
     next();
   } catch (error) {

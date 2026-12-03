@@ -6,9 +6,19 @@ const ChainRouter = express.Router();
 //POST /api/chains/add
 ChainRouter.post("/add", async (req, res) => {
   try {
-    const { amount, buyer, chain, productId } = req.body;
+    let { amount, chain, productId, productName } = req.body;
 
-    const newChain = await Chain.create({ amount, buyer, chain, productId });
+    //adding user
+    chain = [
+      { user: req.user.id, amount: 0 },
+      { user: chain[0].user, amount: chain[0].amount },
+    ];
+    const newChain = await Chain.create({
+      amount,
+      chain,
+      productId,
+      productName,
+    });
 
     res.status(201).json({
       message: "Chain created successfully",
@@ -21,7 +31,7 @@ ChainRouter.post("/add", async (req, res) => {
     if (err.name === "ValidationError" || err.name === "CastError") {
       return res.status(400).json({ error: err.message });
     }
-    res.status(500).json({ error: "Server error" });
+    res.status(500).json({ error: `Server error ${err.message}` });
   }
 });
 
@@ -39,27 +49,6 @@ ChainRouter.get("/", async (req, res) => {
 });
 
 //GET /api/chains/:id
-ChainRouter.get("/:id", async (req, res) => {
-  try {
-    const chain = await Chain.findById(req.params.id)
-      .populate("buyer")
-      .populate("chain");
-
-    if (!chain) {
-      return res.status(404).json({ error: "Chain not found" });
-    }
-
-    res.json({
-      message: "Chain fetched successfully",
-      data: chain,
-    });
-  } catch (err) {
-    if (err.name === "CastError") {
-      return res.status(400).json({ error: "Invalid chain ID" });
-    }
-    res.status(500).json({ error: "Server error" });
-  }
-});
 
 //PUT /api/chains/:id
 ChainRouter.put("/:id", async (req, res) => {
@@ -103,6 +92,48 @@ ChainRouter.delete("/:id", async (req, res) => {
     res.json({
       message: "Chain deleted successfully",
       data: deletedChain,
+    });
+  } catch (err) {
+    if (err.name === "CastError") {
+      return res.status(400).json({ error: "Invalid chain ID" });
+    }
+    res.status(500).json({ error: "Server error" });
+  }
+});
+
+ChainRouter.get("/getforuser", async (req, res) => {
+  try {
+    const userId = req.id || req.user?.id || req.user?._id;
+
+    console.log("User ID:", userId);
+
+    const records = await Chain.find({
+      "chain.user": userId,
+    })
+      .populate("chain.user", "-password")
+      .populate("productId")
+      .sort({ createdAt: -1 });
+
+    return res.json({ data: records });
+  } catch (err) {
+    console.error(err);
+    return res.status(500).json({ error: "Server error" });
+  }
+});
+
+ChainRouter.get("/:id", async (req, res) => {
+  try {
+    const chain = await Chain.findById(req.params.id)
+      .populate("buyer")
+      .populate("chain");
+
+    if (!chain) {
+      return res.status(404).json({ error: "Chain not found" });
+    }
+
+    res.json({
+      message: "Chain fetched successfully",
+      data: chain,
     });
   } catch (err) {
     if (err.name === "CastError") {

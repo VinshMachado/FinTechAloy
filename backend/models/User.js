@@ -1,73 +1,51 @@
 import mongoose from "mongoose";
 
-const userSchema = new mongoose.Schema(
+const reviewSchema = new mongoose.Schema(
   {
-    name: {
-      type: String,
-      required: [true, "name is required"],
-      trim: true,
+    reviewer: {
+      type: mongoose.Schema.Types.ObjectId,
+      ref: "User",
+      required: true,
     },
-    role: {
-      type: String,
-      enum: {
-        values: ["buyer", "distributor", "seller"],
-        message: "{VALUE} is not a valid role",
-      },
-      required: [true, "role is required"],
-      trim: true,
-    },
-    phone: {
-      type: String,
-      required: [true, "phone is required"],
-      trim: true,
-    },
-    balance: {
+    rating: {
       type: Number,
-      default: 0,
-      min: [0, "balance cannot be negative"],
+      required: [true, "Rating is required"],
+      min: [1, "Rating must be at least 1"],
+      max: [5, "Rating cannot exceed 5"],
     },
-    address: {
+    comment: {
       type: String,
-      required: [true, "address is required"],
       trim: true,
-    },
-    reviews: {
-      type: [
-        {
-          reviewer: {
-            type: mongoose.Schema.Types.ObjectId,
-            ref: "User",
-          },
-          rating: {
-            type: Number,
-            min: 1,
-            max: 5,
-          },
-          comment: {
-            type: String,
-            trim: true,
-          },
-          createdAt: {
-            type: Date,
-            default: Date.now,
-          },
-        },
-      ],
-      default: [],
-    },
-    successful: {
-      type: Number,
-      default: 0,
-      min: [0, "successful count cannot be negative"],
-    },
-    password: {
-      type: String,
-      required: [true, "password is required"],
-      trim: true,
+      maxlength: [500, "Comment must be 500 characters or less"],
+      default: "",
     },
   },
   { timestamps: true },
 );
 
-export default mongoose.model("User", userSchema);
+const userSchema = new mongoose.Schema(
+  {
+    name: { type: String, required: true, trim: true },
+    email: {
+      type: String,
+      required: true,
+      unique: true,
+      lowercase: true,
+      trim: true,
+    },
+    password: { type: String, required: true, select: false },
+    role: {
+      type: String,
+      enum: ["buyer", "seller", "admin"],
+      default: "buyer",
+    },
+    address: { type: String, default: "" },
+    phone: { type: String, default: "" },
+    balance: { type: Number, default: 0, min: 0 },
+    successful: { type: Number, default: 0, min: 0 },
+    reviews: { type: [reviewSchema], default: [] },
+  },
+  { timestamps: true },
+);
 
+export default mongoose.model("User", userSchema);
