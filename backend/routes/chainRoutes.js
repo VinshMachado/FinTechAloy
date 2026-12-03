@@ -121,6 +121,8 @@ ChainRouter.get("/getforuser", async (req, res) => {
     return res.status(500).json({ error: "Server error" });
   }
 });
+
+//Linking Chain
 ChainRouter.post("/link", async (req, res) => {
   try {
     const userId = req.user?.id || req.user?._id || req.id;
@@ -154,6 +156,13 @@ ChainRouter.post("/link", async (req, res) => {
       user: userId,
       amount: stepAmount,
     });
+    if (updatedChain.chain.length > 1) {
+      updatedChain.chain[1].amount = Math.max(
+        0,
+        updatedChain.chain[1].amount - stepAmount,
+      );
+      await updatedChain.save();
+    }
 
     await updatedChain.save();
 
