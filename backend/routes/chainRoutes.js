@@ -1,6 +1,7 @@
 import express from "express";
 import Chain from "../models/chain.js";
-
+import mongoose from "mongoose";
+import chain from "../models/chain.js";
 const ChainRouter = express.Router();
 
 //POST /api/chains/add
@@ -118,6 +119,54 @@ ChainRouter.get("/getforuser", async (req, res) => {
   } catch (err) {
     console.error(err);
     return res.status(500).json({ error: "Server error" });
+  }
+});
+ChainRouter.post("/link", async (req, res) => {
+  try {
+    const userId = req.user?.id || req.user?._id || req.id;
+
+    if (!userId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const { chainId, code, amount } = req.body;
+
+    const rawId = chainId ?? code;
+    const trimmedId = typeof rawId === "string" ? rawId.trim() : "";
+
+    if (!trimmedId || !mongoose.Types.ObjectId.isValid(trimmedId)) {
+      return res.status(400).json({ error: "Valid chainId is required" });
+    }
+
+    const stepAmount = Number(amount ?? 0);
+
+    if (!Number.isFinite(stepAmount) || stepAmount < 0) {
+      return res.status(400).json({ error: "Amount must be 0 or greater" });
+    }
+
+    const updatedChain = await Chain.findById(trimmedId);
+
+    if (!updatedChain) {
+      return res.status(404).json({ error: "Chain not found" });
+    }
+
+    updatedChain.chain.push({
+      user: userId,
+      amount: stepAmount,
+    });
+
+    await updatedChain.save();
+
+    return res.status(200).json({
+      message: "Linked to chain successfully",
+      data: updatedChain,
+    });
+  } catch (err) {
+    if (err.name === "ValidationError" || err.name === "CastError") {
+      return res.status(400).json({ error: err.message });
+    }
+
+    return res.status(500).json({ error: `Server error ${err.message}` });
   }
 });
 
