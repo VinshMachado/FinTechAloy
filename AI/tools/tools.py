@@ -226,5 +226,3 @@ IP Addresses:
 {format_items(page_ips, IPdetect)}"""
 
 
-print("Website Scan Result:")
-print(scan_website("https://github.com/VinshMachado/FinTechAloy", max_pages=10))

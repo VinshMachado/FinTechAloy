@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 export interface Product {
   _id: string;
   productId: string;
-  sellerid: string;
+  sellerId: string;
   ProductName: string;
   description: string;
   createdAt: string;
@@ -30,6 +30,7 @@ function ProductCard({ product, setActiveProduct }: ProductCardProps) {
           <span className="inline-flex items-center rounded-full bg-blue-50 px-2.5 py-0.5 text-xs font-semibold tracking-wide text-blue-700 ring-1 ring-inset ring-blue-600/15">
             ID #{product?.productId ?? product?._id?.slice(-6)}
           </span>
+          <span>SellerID:{product?.sellerId}</span>
           <span
             className="h-2 w-2 rounded-full bg-emerald-500"
             title="Available"

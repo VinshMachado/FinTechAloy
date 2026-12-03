@@ -2,6 +2,7 @@ from fastapi import FastAPI, Request
 from langchain_core.output_parsers import StrOutputParser
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_ollama import ChatOllama
+from fastapi.middleware.cors import CORSMiddleware
 
 from tools.tools import scan_website
 
@@ -26,6 +27,17 @@ chain = prompt | llm
 
 
 app = FastAPI()
+origins = [
+    "http://localhost:3000",
+]
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=origins,
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 @app.post("/api/Chat")
 def Chat_With_LLm(request:Request):

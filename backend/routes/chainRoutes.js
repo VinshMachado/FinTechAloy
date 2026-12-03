@@ -2,6 +2,7 @@ import express from "express";
 import Chain from "../models/chain.js";
 import mongoose from "mongoose";
 import chain from "../models/chain.js";
+import userSchema from "../models/User.js";
 const ChainRouter = express.Router();
 
 //POST /api/chains/add
@@ -153,7 +154,7 @@ ChainRouter.post("/link", async (req, res) => {
     }
 
     updatedChain.chain.push({
-      user: userId,
+      user: code,
       amount: stepAmount,
     });
     if (updatedChain.chain.length > 1) {
@@ -176,6 +177,56 @@ ChainRouter.post("/link", async (req, res) => {
     }
 
     return res.status(500).json({ error: `Server error ${err.message}` });
+  }
+});
+ChainRouter.post("/verify", async (req, res) => {
+  try {
+    const rawId = req.body?.ChainId ?? req.body?.chainId;
+    const chainId = typeof rawId === "string" ? rawId.trim() : "";
+    const code = req.body?.code;
+    const uid = req.user?.id || req.user?._id || req.id;
+
+    if (!uid) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    if (!chainId || !mongoose.Types.ObjectId.isValid(chainId)) {
+      return res.status(400).json({ error: "Valid ChainId is required" });
+    }
+
+    const chain = await Chain.findById(chainId);
+    if (!chain) {
+      return res.status(404).json({ error: "Chain not found" });
+    }
+
+    if (String(code) !== String(chain.code)) {
+      return res.status(400).json({ error: "Invalid chain code" });
+    }
+
+    const buyer = await userSchema.findById(uid);
+    if (!buyer) {
+      return res.status(404).json({ error: "User not found" });
+    }
+
+    buyer.balance = (buyer.balance ?? 0) - chain.amount;
+    await buyer.save();
+
+    for (const ele of chain.chain) {
+      const participant = await userSchema.findById(ele.user);
+      if (participant) {
+        participant.balance = (participant.balance ?? 0) + ele.amount;
+        await participant.save();
+      }
+    }
+
+    const deletedChain = await Chain.findByIdAndDelete(chain._id);
+
+    return res.status(200).json({
+      message: "Verification Success",
+      data: deletedChain,
+    });
+  } catch (err) {
+    return res.status(500).json({ error: `Server error: ${err.message}` });
   }
 });
 

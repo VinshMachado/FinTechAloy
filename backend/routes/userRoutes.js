@@ -23,8 +23,10 @@ UserRouter.get("/isloggedin", async (req, res) => {
 //GET /api/users
 UserRouter.get("/", async (req, res) => {
   try {
-    const users = await User.find();
-    res.json({
+    console.log("came in");
+    const id = req.id;
+    const users = await User.find({ _id: id });
+    return res.json({
       message: "Users fetched successfully",
       data: users,
     });

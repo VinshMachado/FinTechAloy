@@ -2,12 +2,28 @@ import React, { useEffect, useState } from "react";
 import { Product } from "./ProductCard";
 
 const AI_API_BASE = "http://localhost:8000";
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000";
+
+type RiskLevel = "low" | "medium" | "high" | "unknown";
 
 interface ScanResult {
   genuine: string;
-  risk: "low" | "medium" | "high" | "unknown";
+  risk: RiskLevel;
   reason: string;
 }
+
+export interface ChainEntry {
+  user: string;
+  amount: number;
+}
+
+const RISK_STYLES: Record<RiskLevel, string> = {
+  low: "border-emerald-200 bg-emerald-50 text-emerald-900",
+  medium: "border-amber-200 bg-amber-50 text-amber-900",
+  high: "border-red-200 bg-red-50 text-red-900",
+  unknown: "border-slate-200 bg-slate-50 text-slate-800",
+};
 
 function parseScan(text: string): ScanResult | null {
   const genuine = text.match(/1\s*:\s*(.+)/i)?.[1]?.trim();
@@ -17,7 +33,7 @@ function parseScan(text: string): ScanResult | null {
   if (!genuine && !riskRaw && !reason) return null;
 
   const lower = riskRaw.toLowerCase();
-  const risk = lower.includes("high")
+  const risk: RiskLevel = lower.includes("high")
     ? "high"
     : lower.includes("medium")
       ? "medium"
@@ -28,15 +44,31 @@ function parseScan(text: string): ScanResult | null {
   return { genuine: genuine || "Unverified", risk, reason: reason || "" };
 }
 
-const RISK_STYLES = {
-  low: "border-emerald-200 bg-emerald-50 text-emerald-900",
-  medium: "border-amber-200 bg-amber-50 text-amber-900",
-  high: "border-red-200 bg-red-50 text-red-900",
-  unknown: "border-slate-200 bg-slate-50 text-slate-800",
-};
+async function createChainTransaction(payload: {
+  amount: number;
+  chain: ChainEntry[];
+  productId: string[];
+  productName: string;
+}) {
+  const res = await fetch(`${API_BASE}/api/chains/add`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    credentials: "include",
+    body: JSON.stringify(payload),
+  });
+
+  const data = await res.json();
+  console.log(data);
+  if (!res.ok) {
+    throw new Error(data.error || data.message || "Failed to create chain");
+  }
+  alert("bought prod");
+  return data;
+}
 
 interface BuyNowModalProps {
   product: Product | null;
+  currentUserId?: string;
   onClose: () => void;
   onConfirmPurchase: (
     product: Product,
@@ -48,35 +80,35 @@ interface BuyNowModalProps {
 
 export default function BuyNowModal({
   product,
+  currentUserId = "",
   onClose,
   onConfirmPurchase,
 }: BuyNowModalProps) {
   const [submitted, setSubmitted] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
   const [scan, setScan] = useState<ScanResult | null>(null);
   const [rawText, setRawText] = useState("");
   const [scanning, setScanning] = useState(false);
-  const [error, setError] = useState("");
+  const [scanError, setScanError] = useState("");
 
   useEffect(() => {
-    if (!product) {
-      setSubmitted(false);
-      setScan(null);
-      setRawText("");
-      setError("");
-      return;
-    }
+    setSubmitted(false);
+    setSubmitting(false);
+    setSubmitError("");
+    setScan(null);
+    setRawText("");
+    setScanError("");
+
+    if (!product) return;
 
     const controller = new AbortController();
     const link = typeof window !== "undefined" ? window.location.href : "";
 
     (async () => {
       setScanning(true);
-      setError("");
-      setScan(null);
-      setRawText("");
-
       try {
-        const query = new URLSearchParams({ Link: link }).toString();
+        const query = new URLSearchParams({ Link: link });
         const res = await fetch(`${AI_API_BASE}/api/Chat?${query}`, {
           method: "POST",
           signal: controller.signal,
@@ -94,7 +126,7 @@ export default function BuyNowModal({
         setScan(parseScan(text));
       } catch (err) {
         if ((err as Error)?.name !== "AbortError") {
-          setError(err instanceof Error ? err.message : "Scan failed");
+          setScanError(err instanceof Error ? err.message : "Scan failed");
         }
       } finally {
         if (!controller.signal.aborted) setScanning(false);
@@ -108,16 +140,32 @@ export default function BuyNowModal({
 
   const totalPrice = product.price ?? 0;
   const origin = typeof window !== "undefined" ? window.location.origin : "";
+  const recipientId = String(product.sellerId || currentUserId || "");
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    onConfirmPurchase(product, 1, "", origin);
-    setSubmitted(true);
-  };
+    if (submitting) return;
 
-  const handleClose = () => {
-    setSubmitted(false);
-    onClose();
+    setSubmitting(true);
+    setSubmitError("");
+
+    try {
+      await createChainTransaction({
+        amount: totalPrice,
+        chain: recipientId ? [{ user: recipientId, amount: totalPrice }] : [],
+        productId: product._id ? [String(product._id)] : [],
+        productName: product.ProductName,
+      });
+
+      onConfirmPurchase(product, 1, "", origin);
+      setSubmitted(true);
+    } catch (err) {
+      setSubmitError(
+        err instanceof Error ? err.message : "Could not complete purchase",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   };
 
   return (
@@ -134,7 +182,7 @@ export default function BuyNowModal({
               {totalPrice.toFixed(2)}) recorded.
             </p>
             <button
-              onClick={handleClose}
+              onClick={onClose}
               className="w-full rounded-xl bg-blue-600 py-2.5 text-sm font-semibold text-white hover:bg-blue-700"
             >
               Back to Dashboard
@@ -147,7 +195,7 @@ export default function BuyNowModal({
                 Buy Now: {product.ProductName}
               </h2>
               <button
-                onClick={handleClose}
+                onClick={onClose}
                 className="text-slate-400 hover:text-slate-600"
                 aria-label="Close modal"
               >
@@ -175,13 +223,13 @@ export default function BuyNowModal({
                 </p>
               )}
 
-              {!scanning && error && (
+              {!scanning && scanError && (
                 <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
-                  {error}
+                  {scanError}
                 </p>
               )}
 
-              {!scanning && !error && scan && (
+              {!scanning && !scanError && scan && (
                 <div
                   className={`rounded-xl border p-3.5 ${RISK_STYLES[scan.risk]}`}
                 >
@@ -201,7 +249,7 @@ export default function BuyNowModal({
                 </div>
               )}
 
-              {!scanning && !error && !scan && rawText && (
+              {!scanning && !scanError && !scan && rawText && (
                 <p className="whitespace-pre-wrap rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-800">
                   {rawText}
                 </p>
@@ -209,6 +257,12 @@ export default function BuyNowModal({
             </div>
 
             <form onSubmit={handleSubmit} className="mt-5 space-y-4">
+              {submitError && (
+                <p className="rounded-xl border border-red-200 bg-red-50 p-3 text-xs text-red-700">
+                  {submitError}
+                </p>
+              )}
+
               <div className="flex items-center justify-between border-t pt-3 text-base font-bold text-slate-900">
                 <span>Total</span>
                 <span>${totalPrice.toFixed(2)}</span>
@@ -217,20 +271,26 @@ export default function BuyNowModal({
               <div className="flex justify-end gap-2">
                 <button
                   type="button"
-                  onClick={handleClose}
-                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50"
+                  onClick={onClose}
+                  disabled={submitting}
+                  className="rounded-xl border border-slate-300 px-4 py-2 text-sm font-medium text-slate-700 hover:bg-slate-50 disabled:opacity-50"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className={`rounded-xl px-4 py-2 text-sm font-semibold text-white ${
+                  disabled={submitting}
+                  className={`rounded-xl px-4 py-2 text-sm font-semibold text-white disabled:opacity-50 ${
                     scan?.risk === "high"
                       ? "bg-red-600 hover:bg-red-700"
                       : "bg-blue-600 hover:bg-blue-700"
                   }`}
                 >
-                  {scan?.risk === "high" ? "Proceed Anyway" : "Confirm Buy Now"}
+                  {submitting
+                    ? "Processing..."
+                    : scan?.risk === "high"
+                      ? "Proceed Anyway"
+                      : "Confirm Buy Now"}
                 </button>
               </div>
             </form>

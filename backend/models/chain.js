@@ -1,7 +1,18 @@
+import crypto from "crypto";
 import mongoose from "mongoose";
+
+function generateSixDigitCode() {
+  return String(crypto.randomInt(100000, 1000000));
+}
 
 const chainSchema = new mongoose.Schema(
   {
+    code: {
+      type: String,
+      unique: true,
+      index: true,
+      match: [/^\d{6}$/, "Code must be a 6-digit number"],
+    },
     productId: {
       type: [mongoose.Schema.Types.ObjectId],
       ref: "Product",
@@ -9,7 +20,6 @@ const chainSchema = new mongoose.Schema(
     },
     productName: {
       type: String,
-
       required: [true, "ProdName is required"],
     },
     amount: {
@@ -40,5 +50,21 @@ const chainSchema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+
+chainSchema.pre("validate", async function () {
+  if (!this.isNew || this.code) return;
+
+  const ChainModel = this.constructor;
+  for (let attempt = 0; attempt < 10; attempt++) {
+    const candidate = generateSixDigitCode();
+    const exists = await ChainModel.exists({ code: candidate });
+    if (!exists) {
+      this.code = candidate;
+      return;
+    }
+  }
+
+  throw new Error("Could not generate a unique 6-digit chain code");
+});
 
 export default mongoose.model("Chain", chainSchema);
