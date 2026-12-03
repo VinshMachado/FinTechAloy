@@ -1,3 +1,6 @@
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
 export interface Product {
   _id: string;
   productId: string;
@@ -9,10 +12,12 @@ export interface Product {
   price: number;
   // Optional fields if added later or normalized on the frontend
 }
+const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 interface ProductCardProps {
   product: Product | null;
   setActiveProduct: (product: Product | null) => void;
 }
+
 function ProductCard({ product, setActiveProduct }: ProductCardProps) {
   const title =
     product?.ProductName ?? product?.ProductName ?? "Untitled Product";
@@ -39,7 +44,7 @@ function ProductCard({ product, setActiveProduct }: ProductCardProps) {
           {product?.description || "No description provided."}
         </p>
       </div>
-      <b>{numericPrice}</b>
+      <b className="text-black">${numericPrice}</b>
 
       <div className="mt-6 border-t border-slate-100 pt-4">
         <button
@@ -47,13 +52,23 @@ function ProductCard({ product, setActiveProduct }: ProductCardProps) {
           onClick={() => setActiveProduct(product)}
           className="flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 active:scale-[0.98]"
         >
-          <span>Buy Now</span>
+          <span>Buy Now With Sek Pay</span>
           <span
             aria-hidden="true"
             className="transition-transform group-hover:translate-x-0.5"
           >
             →
           </span>
+        </button>
+        <button
+          type="button"
+          className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white shadow-sm shadow-blue-600/20 transition-all hover:bg-blue-700 active:scale-[0.98]"
+        >
+          <span>Buy Now </span>
+          <span
+            aria-hidden="true"
+            className="transition-transform group-hover:translate-x-0.5"
+          ></span>
         </button>
       </div>
     </article>

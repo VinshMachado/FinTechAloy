@@ -2,6 +2,7 @@
 import React, { useEffect, useMemo, useState } from "react";
 import BuyNowModal from "@/componets/buyNowModel";
 import ProductCard, { Product } from "@/componets/ProductCard";
+import { useRouter } from "next/navigation";
 
 export default function ProductDashboardPage() {
   const [products, setProducts] = useState<Product[]>([]);
@@ -9,6 +10,7 @@ export default function ProductDashboardPage() {
   const [selectedCategory, setSelectedCategory] = useState("All");
   const [activeProduct, setActiveProduct] = useState<Product | null>(null);
   useEffect(() => {
+    isLoggedIn();
     fetChProducts();
   }, []);
   const fetChProducts = async () => {
@@ -18,6 +20,7 @@ export default function ProductDashboardPage() {
       const response = await fetch(`${api}/api/products/getAll`, {
         credentials: "include",
       });
+
       if (!response.ok) {
         throw new Error("Failed to fetch products");
       }
@@ -26,6 +29,33 @@ export default function ProductDashboardPage() {
       console.log(data.data);
     } catch (error) {
       console.error("Error fetching products:", error);
+    }
+  };
+
+  const router = useRouter();
+  const isLoggedIn = async () => {
+    const API_BASE =
+      process.env.NEXT_PUBLIC_API_BASE_URL || "http://localhost:5000";
+    try {
+      console.log("came in2", API_BASE);
+
+      const res = await fetch(`${API_BASE}/api/auth/isSignIn`, {
+        method: "GET",
+        credentials: "include",
+      });
+      console.log(res);
+
+      console.log("worked", res.status);
+
+      const data = await res.json();
+      console.log(data);
+
+      if (!res.ok) {
+        router.push("/login");
+      }
+    } catch (err) {
+      console.error("FETCH ERROR:", err);
+      router.push("/login");
     }
   };
 

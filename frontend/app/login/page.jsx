@@ -1,9 +1,10 @@
 "use client";
 import { useState } from "react";
-
+import { useRouter } from "next/navigation";
 const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export default function LoginForm({ onSuccess }) {
+  const router = useRouter();
   const [name, setName] = useState("");
   const [password, setPassword] = useState("");
   const [message, setMessage] = useState("");
@@ -30,6 +31,7 @@ export default function LoginForm({ onSuccess }) {
       localStorage.setItem("user", JSON.stringify(data.data));
       setMessage(data.message || "Login successful");
       onSuccess?.(data.data);
+      router.push("/products");
     } catch (err) {
       setError(err.message);
     } finally {
