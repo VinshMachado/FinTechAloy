@@ -17,11 +17,27 @@ const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
 export default function ChainsPage() {
   const [chains, setChains] = useState<ChainRecord[]>([]);
-  const [role, setRole] = useState("buyer");
+  const [role, setRole] = useState("");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
+
+  const fetchrole = async () => {
+    try {
+      const res = await fetch(`${API_BASE}/api/chains/getforuser`, {
+        credentials: "include",
+      });
+      const data = await res.json();
+      console.log(data);
+      if (!res.ok) {
+        throw new Error(data.error || data.message || "Failed to load");
+      }
+    } catch (e: any) {
+      console.log("error:", e.message);
+    } finally {
+    }
+  };
 
   useEffect(() => {
     const ac = new AbortController();

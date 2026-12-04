@@ -35,6 +35,7 @@ export default function UserReviewsSection({
   initialReviews = [],
   onReviewAdded,
 }: UserReviewsSectionProps) {
+  const praram = useParams();
   const [reviews, setReviews] = useState<UserReview[]>(initialReviews);
   const [rating, setRating] = useState<number>(5);
   const [comment, setComment] = useState<string>("");
@@ -43,7 +44,6 @@ export default function UserReviewsSection({
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
 
-  const praram = useParams();
   const targetUserId = praram?.id;
   useEffect(() => {
     if (!targetUserId) return;
