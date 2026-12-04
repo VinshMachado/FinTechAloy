@@ -51,13 +51,20 @@ AuthRouter.post("/login", async (req, res) => {
   try {
     const { name, password } = req.body;
 
-    const user = await User.findOne({ name });
+    const user = await User.findOne({ name: name }).select("+password");
 
     if (!user || user.password !== password) {
       return res.status(401).json({ error: "Invalid credentials" });
     }
 
-    const cookie = generateToken({ id: user._id, email: user.email });
+    const userData = user.toObject();
+    delete userData.password;
+
+    const cookie = generateToken({
+      id: user._id,
+      email: user.email,
+      role: user.role,
+    });
     res.cookie("token", cookie, {
       httpOnly: true,
       secure: false,
@@ -65,7 +72,7 @@ AuthRouter.post("/login", async (req, res) => {
 
     res.json({
       message: "Login successful",
-      data: user,
+      data: userData,
     });
   } catch (err) {
     res.status(500).json({ error: "Server error" });
