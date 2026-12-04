@@ -23,6 +23,7 @@ export default function ChainsPage() {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
 
+<<<<<<< HEAD
   const fetchrole = async () => {
     try {
       const res = await fetch(`${API_BASE}/api/chains/getforuser`, {
@@ -38,6 +39,8 @@ export default function ChainsPage() {
     } finally {
     }
   };
+=======
+>>>>>>> 470f366f6f2a418042dc7127b1704edccd3a1e1a
 
   useEffect(() => {
     const ac = new AbortController();
