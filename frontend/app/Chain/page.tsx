@@ -28,6 +28,12 @@ export default function ChainsPage() {
       const res = await fetch(`${API_BASE}/api/users/role/getRole`, {
         credentials: "include",
       });
+
+      const res2 = await fetch(`${API_BASE}/api/chains/getCode`, {
+        credentials: "include",
+      });
+      const data2 = await res2.json();
+      console.log("thing 2", data2);
       const data = await res.json();
       setRole(data.data);
       if (!res.ok) {
@@ -49,6 +55,7 @@ export default function ChainsPage() {
           method: "GET",
         });
         const data = await res.json();
+        console.log(data);
         if (!res.ok) {
           throw new Error(data.error || data.message || "Failed to load");
         }
