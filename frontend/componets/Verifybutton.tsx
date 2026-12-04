@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 
 interface ChainCodeButtonProps {
   onSubmitCode?: (code: string) => void | Promise<void>;
@@ -23,6 +23,8 @@ export default function Verify({
   const [error, setError] = useState("");
   const [submitting, setSubmitting] = useState(false);
   const [submittedCode, setSubmittedCode] = useState<string | null>(null);
+  const [ChainCode, setChainCode] = useState("");
+  const API_BASE = process.env.NEXT_PUBLIC_API_BASE_URL;
 
   const openModal = () => {
     setError("");
@@ -36,8 +38,7 @@ export default function Verify({
     setError("");
   };
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async () => {
     const trimmed = code.trim();
 
     if (!trimmed) {
@@ -71,6 +72,22 @@ export default function Verify({
     }
   };
 
+  const fetchCode = async () => {
+    const url = `${API_BASE}/api/chains/getCode/${ChainId}`;
+    console.log("Fetching chain code from:", url);
+
+    const res = await fetch(url, {
+      credentials: "include",
+    });
+    console.log("Response status:", res.status);
+    const data = await res.json();
+    console.log(data.data);
+    setChainCode(data.data);
+  };
+  useEffect(() => {
+    fetchCode();
+  });
+
   return (
     <>
       <button
@@ -92,7 +109,7 @@ export default function Verify({
             <div className="flex items-start justify-between gap-3">
               <div>
                 <span className="inline-flex items-center rounded-full border border-indigo-200/80 bg-[#F0F4F9] px-2.5 py-0.5 text-[11px] font-medium text-indigo-900">
-                  Chain Verification
+                  Chain Verification{" " + ChainCode}
                 </span>
                 <h2
                   id="chain-code-modal-title"

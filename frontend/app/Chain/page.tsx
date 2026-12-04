@@ -29,11 +29,6 @@ export default function ChainsPage() {
         credentials: "include",
       });
 
-      const res2 = await fetch(`${API_BASE}/api/chains/getCode`, {
-        credentials: "include",
-      });
-      const data2 = await res2.json();
-      console.log("thing 2", data2);
       const data = await res.json();
       setRole(data.data);
       if (!res.ok) {

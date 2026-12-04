@@ -382,7 +382,7 @@ export default function ChainsPage() {
 
                 <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-slate-100 pt-4">
                   <Verify
-                    title="hello"
+                    title="Enter Your Verification Code"
                     ChainId={item._id}
                     onSubmitCode={() => {
                       console.log("Chain code submitted:");

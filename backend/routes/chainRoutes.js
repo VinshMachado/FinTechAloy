@@ -50,8 +50,32 @@ ChainRouter.get("/", async (req, res) => {
   }
 });
 
-//GET /api/chains/:id
-S;
+ChainRouter.get("/getCode/:chainId", async (req, res) => {
+  try {
+    const buyerId = req.user?.id || req.user?._id || req.id;
+    if (!buyerId) {
+      return res.status(401).json({ error: "Unauthorized" });
+    }
+
+    const { chainId } = req.params;
+    const chain = await Chain.findOne({
+      _id: chainId,
+      BuyerId: buyerId,
+    }).select("code");
+
+    if (!chain) {
+      return res.status(404).json({ error: "Chain not found" });
+    }
+
+    return res.status(200).json({
+      message: "Code fetched successfully",
+      data: chain.code,
+    });
+  } catch (e) {
+    return res.status(500).json({ error: `Server error: ${e.message}` });
+  }
+});
+
 //PUT /api/chains/:id
 ChainRouter.put("/:id", async (req, res) => {
   try {
