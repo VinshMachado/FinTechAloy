@@ -196,10 +196,10 @@ UserRouter.get("/:userId/reviews", async (req, res) => {
   }
 });
 
-// GET /api/users/getRole
-UserRouter.get("/getRole", async (req, res) => {
+// GET /api/users//role/getRole
+UserRouter.get("/role/getRole", async (req, res) => {
   try {
-    const authUser = req.User || req.user;
+    const authUser = req.user;
     if (!authUser || !authUser.role) {
       return res.status(401).json({ error: "Unauthorized or role missing" });
     }

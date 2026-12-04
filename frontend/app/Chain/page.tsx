@@ -23,14 +23,13 @@ export default function ChainsPage() {
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [drafts, setDrafts] = useState<Record<string, Draft>>({});
 
-<<<<<<< HEAD
   const fetchrole = async () => {
     try {
-      const res = await fetch(`${API_BASE}/api/chains/getforuser`, {
+      const res = await fetch(`${API_BASE}/api/users/role/getRole`, {
         credentials: "include",
       });
       const data = await res.json();
-      console.log(data);
+      setRole(data.data);
       if (!res.ok) {
         throw new Error(data.error || data.message || "Failed to load");
       }
@@ -39,16 +38,15 @@ export default function ChainsPage() {
     } finally {
     }
   };
-=======
->>>>>>> 470f366f6f2a418042dc7127b1704edccd3a1e1a
 
   useEffect(() => {
+    fetchrole();
     const ac = new AbortController();
     (async () => {
       try {
         const res = await fetch(`${API_BASE}/api/chains/getforuser`, {
           credentials: "include",
-          signal: ac.signal,
+          method: "GET",
         });
         const data = await res.json();
         if (!res.ok) {
