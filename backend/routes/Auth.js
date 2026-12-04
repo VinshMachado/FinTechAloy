@@ -3,8 +3,10 @@ import User from "../models/User.js";
 import { generateToken } from "../utils/auth.js";
 import { isLoggedIn } from "../utils/auth.js";
 const AuthRouter = express.Router();
+import mongoose from "mongoose";
 const key = process.env.JWT_SECRET;
-//POST /api/users/signin
+
+//POST /api/Auth/signin
 AuthRouter.post("/signin", async (req, res) => {
   try {
     const {
@@ -47,6 +49,8 @@ AuthRouter.post("/signin", async (req, res) => {
     res.status(500).json({ error: `Server error${err.message}` });
   }
 });
+
+// POST api/Auth/login
 AuthRouter.post("/login", async (req, res) => {
   try {
     const { name, password } = req.body;
@@ -78,5 +82,6 @@ AuthRouter.post("/login", async (req, res) => {
     res.status(500).json({ error: "Server error" });
   }
 });
+
 AuthRouter.get("/isSignIn", isLoggedIn);
 export default AuthRouter;

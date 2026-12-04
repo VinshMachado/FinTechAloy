@@ -196,4 +196,21 @@ UserRouter.get("/:userId/reviews", async (req, res) => {
   }
 });
 
+// GET /api/users/getRole
+UserRouter.get("/getRole", async (req, res) => {
+  try {
+    const authUser = req.User || req.user;
+    if (!authUser || !authUser.role) {
+      return res.status(401).json({ error: "Unauthorized or role missing" });
+    }
+
+    res.status(200).json({
+      message: "User retrieved successfully",
+      data: authUser.role,
+    });
+  } catch (e) {
+    res.status(500).json({ error: `Server error: ${e.message}` });
+  }
+});
+
 export default UserRouter;

@@ -26,6 +26,10 @@ const chainSchema = new mongoose.Schema(
       type: Number,
       required: [true, "Amount is required"],
     },
+    BuyerId: {
+      type: String,
+      required: [true, "BuyerId is required"],
+    },
     chain: {
       type: [
         {
