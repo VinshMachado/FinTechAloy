@@ -158,10 +158,13 @@ ChainRouter.post("/link", async (req, res) => {
       amount: stepAmount,
     });
     if (updatedChain.chain.length > 1) {
-      updatedChain.chain[1].amount = Math.max(
-        0,
-        updatedChain.chain[1].amount - stepAmount,
-      );
+      updatedChain.chain;
+      updatedChain.chain.map((ele) => {
+        if (ele.user == userId) {
+          ele.amount -= stepAmount;
+        }
+      });
+
       await updatedChain.save();
     }
 
