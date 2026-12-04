@@ -1,6 +1,7 @@
 import express from "express";
 import Chain from "../models/chain.js";
 import mongoose from "mongoose";
+import chain from "../models/chain.js";
 import userSchema from "../models/User.js";
 const ChainRouter = express.Router();
 
@@ -14,13 +15,11 @@ ChainRouter.post("/add", async (req, res) => {
       { user: req.user.id, amount: 0 },
       { user: chain[0].user, amount: chain[0].amount },
     ];
-    const BuyerId=req.user.id;
     const newChain = await Chain.create({
       amount,
       chain,
       productId,
       productName,
-      BuyerId
     });
 
     res.status(201).json({
@@ -38,20 +37,6 @@ ChainRouter.post("/add", async (req, res) => {
   }
 });
 
-//GET /api/chains/getCode
-ChainRouter.get("/getCode", async (req,res) => {
-  try{
-    const chainid = await Chain.find({BuyerId:req.user.id});
-    console.log(chainid);
-    res.json({
-      message: "buyer id fetched successfully",
-      data: chainid.code,
-    });
-  } catch (e) {
-    res.status(500).json({ error: "Server error" });
-  }
-});
-
 //GET /api/chains
 ChainRouter.get("/", async (req, res) => {
   try {
@@ -66,7 +51,7 @@ ChainRouter.get("/", async (req, res) => {
 });
 
 //GET /api/chains/:id
-
+S;
 //PUT /api/chains/:id
 ChainRouter.put("/:id", async (req, res) => {
   try {
