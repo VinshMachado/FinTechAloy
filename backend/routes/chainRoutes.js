@@ -41,7 +41,7 @@ ChainRouter.post("/add", async (req, res) => {
 //GET /api/chains/getCode
 ChainRouter.get("/getCode", async (req,res) => {
   try{
-    const chainid = await Chain.findOne({ BuyerId: String(userId) }).select("BuyerId");
+    const chainid = await Chain.find({BuyerId:req.user.id});
     console.log(chainid);
     res.json({
       message: "buyer id fetched successfully",
