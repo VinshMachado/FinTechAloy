@@ -15,11 +15,13 @@ ChainRouter.post("/add", async (req, res) => {
       { user: req.user.id, amount: 0 },
       { user: chain[0].user, amount: chain[0].amount },
     ];
+    const BuyerId=req.user.id;
     const newChain = await Chain.create({
       amount,
       chain,
       productId,
       productName,
+      BuyerId
     });
 
     res.status(201).json({
