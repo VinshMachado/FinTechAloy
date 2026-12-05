@@ -1,41 +1,52 @@
 "use client";
 
+import { FormEvent, Suspense, useEffect, useState } from "react";
 import { useParams } from "next/navigation";
-import React, { Suspense, useEffect, useState } from "react";
 
-const API_BASE =
-  process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000";
-
-export interface ReviewerInfo {
-  _id: string;
+interface ReviewerInfo {
+  _id?: string;
+  id?: string;
   name?: string;
   email?: string;
   role?: string;
 }
 
-export interface UserReview {
+interface UserReview {
   _id?: string;
-  reviewer: ReviewerInfo | string;
+  id?: string;
+  reviewer?: ReviewerInfo | string;
   rating: number;
-  comment?: string;
+  comment: string;
   createdAt?: string;
 }
 
 interface UserReviewsSectionProps {
   initialReviews?: UserReview[];
-  onReviewAdded?: (updatedReviews: UserReview[]) => void;
+  onReviewAdded?: (review: UserReview) => void;
 }
 
-function getReviewerName(reviewer: ReviewerInfo | string): string {
+const API_BASE =
+  process.env.NEXT_PUBLIC_API_URL?.replace(/\/$/, "") ||
+  "http://localhost:5000";
+
+function getReviewerLabel(reviewer?: ReviewerInfo | string): string {
+  if (!reviewer) return "Verified User";
   if (typeof reviewer === "string") return reviewer;
-  return reviewer.name || reviewer.email || reviewer._id;
+  return reviewer.name || reviewer.email || "Verified User";
 }
 
-export default function UserReviewsSection({
+function getReviewerRole(reviewer?: ReviewerInfo | string): string | undefined {
+  if (!reviewer || typeof reviewer === "string") return undefined;
+  return reviewer.role;
+}
+
+function UserReviewsContent({
   initialReviews = [],
   onReviewAdded,
 }: UserReviewsSectionProps) {
-  const praram = useParams();
+  const params = useParams<{ id?: string }>();
+  const targetUserId = params?.id ? String(params.id) : "";
+
   const [reviews, setReviews] = useState<UserReview[]>(initialReviews);
   const [rating, setRating] = useState<number>(5);
   const [comment, setComment] = useState<string>("");
@@ -44,167 +55,235 @@ export default function UserReviewsSection({
   const [error, setError] = useState<string>("");
   const [success, setSuccess] = useState<string>("");
 
-  const targetUserId = praram?.id;
   useEffect(() => {
     if (!targetUserId) return;
-    const controller = new AbortController();
 
-    (async () => {
-      setLoading(true);
-      setError("");
+    let active = true;
+    async function loadUserReviews() {
       try {
-        const res = await fetch(
-          `${API_BASE}/api/users/${targetUserId}/reviews`,
-          {
-            method: "GET",
-            credentials: "include",
-            signal: controller.signal,
-          },
-        );
-        const data = await res.json();
-        console.log(data);
-        if (!res.ok) {
-          throw new Error(data.error || "Failed to fetch reviews");
-        }
-        if (Array.isArray(data.data)) {
-          setReviews(data.data);
-        }
-      } catch (err) {
-        if ((err as Error)?.name !== "AbortError") {
-          setError(
-            err instanceof Error ? err.message : "Could not load reviews",
-          );
-        }
-      } finally {
-        if (!controller.signal.aborted) setLoading(false);
-      }
-    })();
+        setLoading(true);
+        setError("");
+        const res = await fetch(`${API_BASE}/api/users/${targetUserId}`, {
+          credentials: "include",
+        });
+        if (!res.ok) return;
 
-    return () => controller.abort();
+        const payload = await res.json();
+        const fetchedReviews =
+          payload?.reviews || payload?.data?.reviews || payload?.user?.reviews;
+
+        if (active && Array.isArray(fetchedReviews)) {
+          setReviews(fetchedReviews);
+        }
+      } catch {
+        // Keep existing reviews if GET endpoint is not used
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
+
+    loadUserReviews();
+    return () => {
+      active = false;
+    };
   }, [targetUserId]);
 
-  const handleAddReview = async (e: React.FormEvent) => {
+  async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    if (!targetUserId || submitting) return;
-
-    setSubmitting(true);
     setError("");
     setSuccess("");
 
+    if (!targetUserId) {
+      setError("Missing target user ID in URL.");
+      return;
+    }
+
+    const numericRating = Number(rating);
+    if (
+      !Number.isFinite(numericRating) ||
+      numericRating < 1 ||
+      numericRating > 5
+    ) {
+      setError("Rating must be between 1 and 5.");
+      return;
+    }
+
     try {
+      setSubmitting(true);
+      const token =
+        typeof window !== "undefined" ? localStorage.getItem("token") : null;
+
       const res = await fetch(`${API_BASE}/api/users/${targetUserId}/reviews`, {
         method: "POST",
-        headers: { "Content-Type": "application/json" },
         credentials: "include",
-        body: JSON.stringify({ rating, comment }),
+        headers: {
+          "Content-Type": "application/json",
+          ...(token ? { Authorization: `Bearer ${token}` } : {}),
+        },
+        body: JSON.stringify({
+          rating: numericRating,
+          comment: comment.trim(),
+        }),
       });
 
       const data = await res.json();
       if (!res.ok) {
-        throw new Error(data.error || data.message || "Failed to add review");
+        setError(data?.error || "Failed to submit review.");
+        return;
       }
 
-      const nextReviews: UserReview[] = Array.isArray(data.reviews)
+      const updatedList: UserReview[] = Array.isArray(data?.reviews)
         ? data.reviews
-        : reviews;
-      setReviews(nextReviews);
+        : Array.isArray(data?.data?.reviews)
+          ? data.data.reviews
+          : [
+              {
+                rating: numericRating,
+                comment: comment.trim(),
+                createdAt: new Date().toISOString(),
+              },
+              ...reviews,
+            ];
+
+      setReviews(updatedList);
       setComment("");
       setRating(5);
-      setSuccess("Review submitted!");
-      onReviewAdded?.(nextReviews);
+      setSuccess(data?.message || "Review added successfully.");
+
+      if (onReviewAdded && updatedList[0]) {
+        onReviewAdded(updatedList[0]);
+      }
     } catch (err) {
-      setError(err instanceof Error ? err.message : "Error submitting review");
+      setError(
+        err instanceof Error ? err.message : "Network error while submitting.",
+      );
     } finally {
       setSubmitting(false);
     }
-  };
+  }
 
   return (
-    <Suspense>
-      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-        <h3 className="text-base font-bold text-slate-900">
-          Reviews ({reviews.length})
-        </h3>
+    <section className="mx-auto max-w-3xl space-y-6 p-6">
+      <div className="border-b pb-4">
+        <h1 className="text-2xl font-semibold">User Reviews</h1>
+        <p className="mt-1 text-sm text-gray-500">
+          Target ID: <span className="font-mono">{targetUserId || "..."}</span>
+        </p>
+      </div>
 
-        <form
-          onSubmit={handleAddReview}
-          className="space-y-3 border-b border-slate-100 pb-4"
-        >
-          <div className="flex items-center gap-3">
-            <label
-              htmlFor="rating"
-              className="text-xs font-semibold text-slate-700"
-            >
-              Rating:
-            </label>
-            <select
-              id="rating"
-              value={rating}
-              onChange={(e) => setRating(Number(e.target.value))}
-              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-900"
-            >
-              {[5, 4, 3, 2, 1].map((num) => (
-                <option key={num} value={num}>
-                  {num} {num === 1 ? "Star" : "Stars"}
-                </option>
-              ))}
-            </select>
-          </div>
+      <form
+        onSubmit={handleSubmit}
+        className="space-y-4 rounded-xl border p-4 shadow-sm"
+      >
+        <h2 className="text-lg font-medium">Leave a Review</h2>
 
+        <div>
+          <label htmlFor="rating" className="mb-1 block text-sm font-medium">
+            Rating (1–5)
+          </label>
+          <select
+            id="rating"
+            value={rating}
+            onChange={(e) => setRating(Number(e.target.value))}
+            className="w-full rounded-lg border px-3 py-2 text-sm"
+          >
+            <option value={5}>5 - Excellent</option>
+            <option value={4}>4 - Good</option>
+            <option value={3}>3 - Average</option>
+            <option value={2}>2 - Poor</option>
+            <option value={1}>1 - High Risk / Bad</option>
+          </select>
+        </div>
+
+        <div>
+          <label htmlFor="comment" className="mb-1 block text-sm font-medium">
+            Comment
+          </label>
           <textarea
-            rows={2}
-            placeholder="Write a review comment..."
+            id="comment"
+            rows={4}
             value={comment}
             onChange={(e) => setComment(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+            placeholder="Share transaction or OSINT verification details..."
+            className="w-full rounded-lg border px-3 py-2 text-sm"
           />
+        </div>
 
-          {error && <p className="text-xs font-medium text-red-600">{error}</p>}
-          {success && (
-            <p className="text-xs font-medium text-emerald-600">{success}</p>
-          )}
+        {error && (
+          <p className="rounded-lg bg-red-50 px-3 py-2 text-sm text-red-600">
+            {error}
+          </p>
+        )}
+        {success && (
+          <p className="rounded-lg bg-green-50 px-3 py-2 text-sm text-green-700">
+            {success}
+          </p>
+        )}
 
-          <button
-            type="submit"
-            disabled={submitting}
-            className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
-          >
-            {submitting ? "Submitting..." : "Add Review"}
-          </button>
-        </form>
+        <button
+          type="submit"
+          disabled={submitting || !targetUserId}
+          className="rounded-lg bg-black px-4 py-2 text-sm font-medium text-white disabled:opacity-50"
+        >
+          {submitting ? "Submitting..." : "Submit Review"}
+        </button>
+      </form>
+
+      <div className="space-y-3">
+        <h2 className="text-lg font-medium">Reviews ({reviews.length})</h2>
 
         {loading ? (
-          <p className="text-xs text-slate-500">Loading reviews...</p>
+          <p className="text-sm text-gray-500">Loading reviews...</p>
         ) : reviews.length === 0 ? (
-          <p className="text-xs text-slate-500">No reviews yet.</p>
+          <p className="rounded-xl border border-dashed p-6 text-sm text-gray-500">
+            No reviews yet.
+          </p>
         ) : (
-          <div className="space-y-2.5">
-            {reviews.map((rev, idx) => (
-              <div
-                key={rev._id ?? idx}
-                className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-slate-900">
-                    {getReviewerName(rev.reviewer)}
-                  </span>
-                  <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
-                    {rev.rating} / 5
-                  </span>
-                </div>
-                {rev.comment && (
-                  <p className="mt-1.5 text-slate-700">{rev.comment}</p>
-                )}
-                {rev.createdAt && (
-                  <p className="mt-1 text-[11px] text-slate-400">
-                    {new Date(rev.createdAt).toLocaleDateString()}
-                  </p>
-                )}
-              </div>
-            ))}
+          <div className="space-y-3">
+            {reviews.map((rev, index) => {
+              const role = getReviewerRole(rev.reviewer);
+              return (
+                <article
+                  key={rev._id || rev.id || `${index}`}
+                  className="rounded-xl border p-4 shadow-sm"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="text-sm font-medium">
+                      {getReviewerLabel(rev.reviewer)}
+                      {role ? (
+                        <span className="ml-2 rounded bg-gray-100 px-2 py-0.5 text-xs text-gray-600">
+                          {role}
+                        </span>
+                      ) : null}
+                    </div>
+                    <span className="text-sm font-semibold">
+                      {rev.rating} / 5
+                    </span>
+                  </div>
+
+                  {rev.comment ? (
+                    <p className="mt-2 text-sm text-gray-700">{rev.comment}</p>
+                  ) : null}
+
+                  {rev.createdAt ? (
+                    <p className="mt-2 text-xs text-gray-400">
+                      {new Date(rev.createdAt).toLocaleString()}
+                    </p>
+                  ) : null}
+                </article>
+              );
+            })}
           </div>
         )}
       </div>
+    </section>
+  );
+}
+
+export default function UserReviewsSection(props: UserReviewsSectionProps) {
+  return (
+    <Suspense fallback={<div className="p-6 text-sm">Loading reviews...</div>}>
+      <UserReviewsContent {...props} />
     </Suspense>
   );
 }
