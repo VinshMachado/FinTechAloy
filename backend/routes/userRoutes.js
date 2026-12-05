@@ -1,6 +1,9 @@
 import express from "express";
 import User from "../models/User.js";
 import mongoose from "mongoose";
+import { ChromaClient } from "chromadb";
+import { SentenceTransformersEmbeddingFunction } from "@chroma-core/sentence-transformer";
+
 const UserRouter = express.Router();
 
 //POST /api/users/isloggedin
