@@ -242,6 +242,7 @@ ChainRouter.post("/verify", async (req, res) => {
       const participant = await userSchema.findById(ele.user);
       if (participant) {
         participant.balance = (participant.balance ?? 0) + ele.amount;
+        participant.successful += 1;
         await participant.save();
       }
     }
