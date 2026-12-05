@@ -1,7 +1,7 @@
 "use client";
 
 import { useParams } from "next/navigation";
-import React, { useEffect, useState } from "react";
+import React, { Suspense, useEffect, useState } from "react";
 
 const API_BASE =
   process.env.NEXT_PUBLIC_API_BASE_URL ?? "http://localhost:5000";
@@ -120,89 +120,91 @@ export default function UserReviewsSection({
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-      <h3 className="text-base font-bold text-slate-900">
-        Reviews ({reviews.length})
-      </h3>
+    <Suspense>
+      <div className="space-y-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+        <h3 className="text-base font-bold text-slate-900">
+          Reviews ({reviews.length})
+        </h3>
 
-      <form
-        onSubmit={handleAddReview}
-        className="space-y-3 border-b border-slate-100 pb-4"
-      >
-        <div className="flex items-center gap-3">
-          <label
-            htmlFor="rating"
-            className="text-xs font-semibold text-slate-700"
-          >
-            Rating:
-          </label>
-          <select
-            id="rating"
-            value={rating}
-            onChange={(e) => setRating(Number(e.target.value))}
-            className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-900"
-          >
-            {[5, 4, 3, 2, 1].map((num) => (
-              <option key={num} value={num}>
-                {num} {num === 1 ? "Star" : "Stars"}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <textarea
-          rows={2}
-          placeholder="Write a review comment..."
-          value={comment}
-          onChange={(e) => setComment(e.target.value)}
-          className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
-        />
-
-        {error && <p className="text-xs font-medium text-red-600">{error}</p>}
-        {success && (
-          <p className="text-xs font-medium text-emerald-600">{success}</p>
-        )}
-
-        <button
-          type="submit"
-          disabled={submitting}
-          className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+        <form
+          onSubmit={handleAddReview}
+          className="space-y-3 border-b border-slate-100 pb-4"
         >
-          {submitting ? "Submitting..." : "Add Review"}
-        </button>
-      </form>
-
-      {loading ? (
-        <p className="text-xs text-slate-500">Loading reviews...</p>
-      ) : reviews.length === 0 ? (
-        <p className="text-xs text-slate-500">No reviews yet.</p>
-      ) : (
-        <div className="space-y-2.5">
-          {reviews.map((rev, idx) => (
-            <div
-              key={rev._id ?? idx}
-              className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs"
+          <div className="flex items-center gap-3">
+            <label
+              htmlFor="rating"
+              className="text-xs font-semibold text-slate-700"
             >
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-bold text-slate-900">
-                  {getReviewerName(rev.reviewer)}
-                </span>
-                <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
-                  {rev.rating} / 5
-                </span>
+              Rating:
+            </label>
+            <select
+              id="rating"
+              value={rating}
+              onChange={(e) => setRating(Number(e.target.value))}
+              className="rounded-lg border border-slate-300 px-2.5 py-1.5 text-xs font-medium text-slate-900"
+            >
+              {[5, 4, 3, 2, 1].map((num) => (
+                <option key={num} value={num}>
+                  {num} {num === 1 ? "Star" : "Stars"}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <textarea
+            rows={2}
+            placeholder="Write a review comment..."
+            value={comment}
+            onChange={(e) => setComment(e.target.value)}
+            className="w-full rounded-xl border border-slate-300 p-2.5 text-xs text-slate-900 placeholder:text-slate-400 focus:border-blue-500 focus:outline-none"
+          />
+
+          {error && <p className="text-xs font-medium text-red-600">{error}</p>}
+          {success && (
+            <p className="text-xs font-medium text-emerald-600">{success}</p>
+          )}
+
+          <button
+            type="submit"
+            disabled={submitting}
+            className="rounded-xl bg-blue-600 px-4 py-2 text-xs font-semibold text-white hover:bg-blue-700 disabled:opacity-50"
+          >
+            {submitting ? "Submitting..." : "Add Review"}
+          </button>
+        </form>
+
+        {loading ? (
+          <p className="text-xs text-slate-500">Loading reviews...</p>
+        ) : reviews.length === 0 ? (
+          <p className="text-xs text-slate-500">No reviews yet.</p>
+        ) : (
+          <div className="space-y-2.5">
+            {reviews.map((rev, idx) => (
+              <div
+                key={rev._id ?? idx}
+                className="rounded-xl border border-slate-100 bg-slate-50 p-3 text-xs"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-slate-900">
+                    {getReviewerName(rev.reviewer)}
+                  </span>
+                  <span className="rounded-full bg-amber-100 px-2 py-0.5 font-semibold text-amber-800">
+                    {rev.rating} / 5
+                  </span>
+                </div>
+                {rev.comment && (
+                  <p className="mt-1.5 text-slate-700">{rev.comment}</p>
+                )}
+                {rev.createdAt && (
+                  <p className="mt-1 text-[11px] text-slate-400">
+                    {new Date(rev.createdAt).toLocaleDateString()}
+                  </p>
+                )}
               </div>
-              {rev.comment && (
-                <p className="mt-1.5 text-slate-700">{rev.comment}</p>
-              )}
-              {rev.createdAt && (
-                <p className="mt-1 text-[11px] text-slate-400">
-                  {new Date(rev.createdAt).toLocaleDateString()}
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      )}
-    </div>
+            ))}
+          </div>
+        )}
+      </div>
+    </Suspense>
   );
 }
